@@ -108,8 +108,8 @@ function createProjectFirmsService({ projectFirmsRepo, projectPersonsRepo, proje
       if (!personId) throw new Error("personId required");
       if (!patch) throw new Error("patch required");
 
-      const fn = ("first_name" in patch ? patch.first_name : patch.firstName);
-      const ln = ("last_name" in patch ? patch.last_name : patch.lastName);
+      const fn = (Object.hasOwn(patch, "firstName") ? patch.firstName : patch.first_name);
+      const ln = (Object.hasOwn(patch, "lastName") ? patch.lastName : patch.last_name);
 
       // wenn Vor-/Nachname im Patch: name neu bilden
       if (fn !== undefined || ln !== undefined) {
@@ -123,6 +123,14 @@ function createProjectFirmsService({ projectFirmsRepo, projectPersonsRepo, proje
 
         if (!nextName) throw new Error("Name ist Pflicht.");
         patch = { ...patch, name: nextName };
+        if (fn !== undefined) {
+          delete patch.firstName;
+          patch.first_name = nextFn;
+        }
+        if (ln !== undefined) {
+          delete patch.lastName;
+          patch.last_name = nextLn;
+        }
       }
 
       return projectPersonsRepo.updatePerson({ personId, patch });

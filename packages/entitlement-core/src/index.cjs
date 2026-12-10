@@ -6,8 +6,8 @@ function createEntitlementCore({getStatus,features}) {
 function requireValidLicense({ fresh = false } = {}) {
   const result = getStatus({ fresh });
 
-  if (!result.valid) {
-    throw new Error(`LICENSE_INVALID:${result.reason}`);
+  if (result?.valid !== true || !result.license || typeof result.license !== "object" || Array.isArray(result.license)) {
+    throw new Error(`LICENSE_INVALID:${result?.reason || "INVALID_STATUS"}`);
   }
 
   return result.license;
@@ -39,9 +39,7 @@ function requireFeature(feature) {
     }
     return true;
   }
-  if (normalizedFeature !== LICENSE_MODULES.PROTOKOLL) {
-    throw new Error(`FEATURE_NOT_ALLOWED:${normalizedFeature}`);
-  }
+  throw new Error(`FEATURE_NOT_ALLOWED:${normalizedFeature}`);
 }
 
 return {requireValidLicense,requireFeature};
