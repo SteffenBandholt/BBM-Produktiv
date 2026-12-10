@@ -78,7 +78,7 @@ function normalizeLicensedFeatures(features) {
 function normalizeFeatureAlias(feature) {
   const normalized = _normalizeFeatureValue(feature);
   if (!normalized) return "";
-  return LEGACY_FEATURE_ALIASES[normalized] || normalized;
+  return Object.hasOwn(LEGACY_FEATURE_ALIASES, normalized) ? LEGACY_FEATURE_ALIASES[normalized] : normalized;
 }
 
 function isStandardLicensedFeature(feature) {
